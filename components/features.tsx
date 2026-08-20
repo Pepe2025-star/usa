@@ -1,5 +1,8 @@
+"use client"
+
 import Image from "next/image"
-import { Check } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Check, X } from "lucide-react"
 
 const features = [
   {
@@ -81,6 +84,24 @@ const features = [
 ]
 
 export function Features() {
+  const [selectedFeature, setSelectedFeature] = useState<(typeof features)[number] | null>(null)
+
+  useEffect(() => {
+    if (!selectedFeature) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedFeature(null)
+    }
+
+    document.addEventListener("keydown", handleKeyDown)
+    document.body.style.overflow = "hidden"
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown)
+      document.body.style.overflow = ""
+    }
+  }, [selectedFeature])
+
   return (
     <section id="funciones" className="border-t border-border bg-secondary/40">
       <div className="mx-auto max-w-6xl px-4 py-16 md:px-6 md:py-24">
@@ -123,22 +144,59 @@ export function Features() {
                   </ul>
                 </div>
                 <div className={reversed ? "md:order-1" : ""}>
-                  <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg shadow-primary/5">
+                  <button
+                    type="button"
+                    className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-card text-left shadow-lg shadow-primary/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                    onClick={() => setSelectedFeature(feature)}
+                    aria-label={`Ampliar captura de ${feature.title}`}
+                  >
                     <Image
                       src={feature.image || "/placeholder.svg"}
                       alt={`Captura de ${feature.title} en Uplink`}
                       width={1366}
                       height={768}
-                      className="h-auto w-full"
+                      className="h-auto w-full transition duration-500 group-hover:scale-105"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
-                  </div>
+                  </button>
                 </div>
               </div>
             )
           })}
         </div>
       </div>
+
+      {selectedFeature && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-md motion-safe:animate-in motion-safe:fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Vista ampliada de ${selectedFeature.title}`}
+          onClick={() => setSelectedFeature(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="absolute right-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md backdrop-blur-sm transition hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              onClick={() => setSelectedFeature(null)}
+              aria-label="Cerrar vista ampliada"
+            >
+              <X className="size-5" />
+            </button>
+            <Image
+              src={selectedFeature.image || "/placeholder.svg"}
+              alt={`Captura ampliada de ${selectedFeature.title} en Uplink`}
+              width={1366}
+              height={768}
+              className="max-h-[calc(90vh-1rem)] w-full rounded-xl object-contain"
+              sizes="(max-width: 1024px) 100vw, 1024px"
+            />
+          </div>
+        </div>
+      )}
     </section>
   )
 }

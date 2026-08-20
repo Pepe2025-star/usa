@@ -20,7 +20,7 @@ type Plan = {
 const plans: Plan[] = [
   {
     name: "Avanzado",
-    price: "$35",
+    price: "$100",
     priceNote: "USD mensual",
     description: "El comienzo perfecto para vender más en línea.",
     features: [
