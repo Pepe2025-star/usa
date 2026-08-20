@@ -80,20 +80,23 @@ export function WhatsAppLeadDialog({
     }
 
     const message = [
-      "Hola, quiero solicitar Uplink.",
+      "*SOLICITUD DE SERVICIO UPLINK*",
+      "━━━━━━━━━━━━━━━━━━━━",
       "",
-      "DATOS DEL CLIENTE",
-      `Nombre completo: ${name.trim()}`,
-      `Número de móvil: ${phone.trim()}`,
+      "*DATOS DEL CLIENTE*",
+      `• Nombre: ${name.trim()}`,
+      `• Móvil: ${phone.trim()}`,
       "",
-      "UBICACIÓN",
-      `Dirección: ${address.trim()}`,
-      `Provincia: ${province}`,
+      "*DIRECCIÓN DE INSTALACIÓN*",
+      `• Dirección: ${address.trim()}`,
+      `• Provincia: ${province}`,
       "",
-      "PLAN SELECCIONADO",
-      `Modalidad de pago: ${planName}${planPrice ? ` (${planPrice}${planPriceNote ? ` ${planPriceNote}` : ""})` : ""}`,
+      "*PLAN CONTRATADO*",
+      `• Modalidad: ${planName}`,
+      ...(planPrice ? [`• Precio: ${planPrice}${planPriceNote ? ` ${planPriceNote}` : ""}`] : []),
       "",
-      "Quedo a la espera de que un agente me contacte. Gracias.",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "Gracias. Quedo a la espera de la confirmación de un agente.",
     ].join("\n")
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
