@@ -44,6 +44,7 @@ export function WhatsAppLeadDialog({
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
   const [province, setProvince] = useState("")
+  const [installationType, setInstallationType] = useState("")
   const [error, setError] = useState("")
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
@@ -54,6 +55,7 @@ export function WhatsAppLeadDialog({
       setPhone("")
       setAddress("")
       setProvince("")
+      setInstallationType("")
       setError("")
       const t = setTimeout(() => firstFieldRef.current?.focus(), 50)
       return () => clearTimeout(t)
@@ -74,7 +76,7 @@ export function WhatsAppLeadDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !phone.trim() || !address.trim() || !province) {
+    if (!name.trim() || !phone.trim() || !address.trim() || !province || !installationType) {
       setError("Por favor completa todos los campos.")
       return
     }
@@ -90,6 +92,9 @@ export function WhatsAppLeadDialog({
       "*DIRECCIÓN DE INSTALACIÓN*",
       `• Dirección: ${address.trim()}`,
       `• Provincia: ${province}`,
+      "",
+      "*TIPO DE INSTALACIÓN*",
+      `• Modalidad: ${installationType}`,
       "",
       "*PLAN CONTRATADO*",
       `• Modalidad: ${planName}`,
@@ -214,6 +219,40 @@ export function WhatsAppLeadDialog({
                 ))}
               </select>
           </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium text-foreground">Tipo de instalación</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { value: "Local (sin internet)", description: "Para trabajar dentro de tu red local." },
+                { value: "En la Nube (online 24/7)", description: "Acceso desde cualquier lugar con internet." },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-3 transition-colors ${
+                    installationType === option.value
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <input
+                      type="radio"
+                      name="installation-type"
+                      value={option.value}
+                      checked={installationType === option.value}
+                      onChange={(e) => setInstallationType(e.target.value)}
+                      className="accent-primary"
+                    />
+                    {option.value}
+                  </span>
+                  <span className="pl-6 text-xs leading-relaxed text-muted-foreground">
+                    {option.description}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           {error ? (
             <p className="text-sm font-medium text-destructive">{error}</p>
