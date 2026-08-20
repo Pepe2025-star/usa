@@ -43,7 +43,6 @@ export function WhatsAppLeadDialog({
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
-  const [municipality, setMunicipality] = useState("")
   const [province, setProvince] = useState("")
   const [error, setError] = useState("")
   const firstFieldRef = useRef<HTMLInputElement>(null)
@@ -54,7 +53,6 @@ export function WhatsAppLeadDialog({
       setName("")
       setPhone("")
       setAddress("")
-      setMunicipality("")
       setProvince("")
       setError("")
       const t = setTimeout(() => firstFieldRef.current?.focus(), 50)
@@ -76,7 +74,7 @@ export function WhatsAppLeadDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !phone.trim() || !address.trim() || !municipality.trim() || !province) {
+    if (!name.trim() || !phone.trim() || !address.trim() || !province) {
       setError("Por favor completa todos los campos.")
       return
     }
@@ -84,12 +82,16 @@ export function WhatsAppLeadDialog({
     const message = [
       "Hola, quiero solicitar Uplink.",
       "",
-      `Modalidad de pago: ${planName}${planPrice ? ` (${planPrice}${planPriceNote ? ` ${planPriceNote}` : ""})` : ""}`,
-      `Nombre: ${name.trim()}`,
+      "DATOS DEL CLIENTE",
+      `Nombre completo: ${name.trim()}`,
       `Número de móvil: ${phone.trim()}`,
+      "",
+      "UBICACIÓN",
       `Dirección: ${address.trim()}`,
-      `Municipio: ${municipality.trim()}`,
       `Provincia: ${province}`,
+      "",
+      "PLAN SELECCIONADO",
+      `Modalidad de pago: ${planName}${planPrice ? ` (${planPrice}${planPriceNote ? ` ${planPriceNote}` : ""})` : ""}`,
       "",
       "Quedo a la espera de que un agente me contacte. Gracias.",
     ].join("\n")
@@ -191,23 +193,8 @@ export function WhatsAppLeadDialog({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="lead-municipality" className="text-sm font-medium text-foreground">
-                Municipio
-              </label>
-              <input
-                id="lead-municipality"
-                type="text"
-                value={municipality}
-                onChange={(e) => setMunicipality(e.target.value)}
-                placeholder="Ej. Plaza de la Revolución"
-                className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="lead-province" className="text-sm font-medium text-foreground">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="lead-province" className="text-sm font-medium text-foreground">
                 Provincia
               </label>
               <select
@@ -223,7 +210,6 @@ export function WhatsAppLeadDialog({
                   </option>
                 ))}
               </select>
-            </div>
           </div>
 
           {error ? (
