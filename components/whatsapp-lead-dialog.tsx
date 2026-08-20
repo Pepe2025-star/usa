@@ -7,6 +7,24 @@ import { X, MessageCircle } from "lucide-react"
 // Numero de WhatsApp del agente en Cuba (solo digitos, con codigo de pais).
 const WHATSAPP_NUMBER = "19453912178"
 
+const CUBA_PROVINCES = [
+  "Pinar del Río",
+  "Artemisa",
+  "La Habana",
+  "Mayabeque",
+  "Matanzas",
+  "Cienfuegos",
+  "Villa Clara",
+  "Sancti Spíritus",
+  "Ciego de Ávila",
+  "Camagüey",
+  "Las Tunas",
+  "Holguín",
+  "Granma",
+  "Santiago de Cuba",
+  "Guantánamo",
+]
+
 type WhatsAppLeadDialogProps = {
   open: boolean
   planName: string | null
@@ -25,6 +43,8 @@ export function WhatsAppLeadDialog({
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
+  const [municipality, setMunicipality] = useState("")
+  const [province, setProvince] = useState("")
   const [error, setError] = useState("")
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
@@ -34,6 +54,8 @@ export function WhatsAppLeadDialog({
       setName("")
       setPhone("")
       setAddress("")
+      setMunicipality("")
+      setProvince("")
       setError("")
       const t = setTimeout(() => firstFieldRef.current?.focus(), 50)
       return () => clearTimeout(t)
@@ -54,7 +76,7 @@ export function WhatsAppLeadDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !phone.trim() || !address.trim()) {
+    if (!name.trim() || !phone.trim() || !address.trim() || !municipality.trim() || !province) {
       setError("Por favor completa todos los campos.")
       return
     }
@@ -66,6 +88,8 @@ export function WhatsAppLeadDialog({
       `Nombre: ${name.trim()}`,
       `Número de móvil: ${phone.trim()}`,
       `Dirección: ${address.trim()}`,
+      `Municipio: ${municipality.trim()}`,
+      `Provincia: ${province}`,
       "",
       "Quedo a la espera de que un agente me contacte. Gracias.",
     ].join("\n")
@@ -161,10 +185,45 @@ export function WhatsAppLeadDialog({
               id="lead-address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Calle, número, municipio y provincia"
+              placeholder="Calle, número y referencias"
               rows={2}
               className="resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="lead-municipality" className="text-sm font-medium text-foreground">
+                Municipio
+              </label>
+              <input
+                id="lead-municipality"
+                type="text"
+                value={municipality}
+                onChange={(e) => setMunicipality(e.target.value)}
+                placeholder="Ej. Plaza de la Revolución"
+                className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="lead-province" className="text-sm font-medium text-foreground">
+                Provincia
+              </label>
+              <select
+                id="lead-province"
+                value={province}
+                onChange={(e) => setProvince(e.target.value)}
+                className="h-11 rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+              >
+                <option value="">Selecciona una provincia</option>
+                {CUBA_PROVINCES.map((provinceName) => (
+                  <option key={provinceName} value={provinceName}>
+                    {provinceName}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {error ? (
