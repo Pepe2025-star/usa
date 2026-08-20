@@ -46,6 +46,7 @@ export function WhatsAppLeadDialog({
   const [province, setProvince] = useState("")
   const [installationType, setInstallationType] = useState("")
   const [error, setError] = useState("")
+  const isPremiumPlan = planName === "Premium"
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
   // Reinicia el formulario y enfoca el primer campo al abrir.
@@ -61,6 +62,12 @@ export function WhatsAppLeadDialog({
       return () => clearTimeout(t)
     }
   }, [open])
+
+  useEffect(() => {
+    if (!isPremiumPlan && installationType === "En la Nube (online 24/7)") {
+      setInstallationType("")
+    }
+  }, [installationType, isPremiumPlan])
 
   // Cierra con la tecla Escape.
   useEffect(() => {
@@ -222,6 +229,11 @@ export function WhatsAppLeadDialog({
 
           <fieldset className="flex flex-col gap-2">
             <legend className="text-sm font-medium text-foreground">Tipo de instalación</legend>
+            {!isPremiumPlan ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                La instalación en la nube está disponible exclusivamente con el plan Premium.
+              </p>
+            ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 { value: "Local (sin internet)", description: "Para trabajar dentro de tu red local." },
@@ -229,10 +241,12 @@ export function WhatsAppLeadDialog({
               ].map((option) => (
                 <label
                   key={option.value}
-                  className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-3 transition-colors ${
-                    installationType === option.value
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/50"
+                  className={`flex flex-col gap-1 rounded-xl border p-3 transition-colors ${
+                    option.value === "En la Nube (online 24/7)" && !isPremiumPlan
+                      ? "cursor-not-allowed border-border bg-muted/40 opacity-60"
+                      : installationType === option.value
+                        ? "cursor-pointer border-primary bg-primary/5"
+                        : "cursor-pointer border-border hover:border-primary/50"
                   }`}
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -242,6 +256,7 @@ export function WhatsAppLeadDialog({
                       value={option.value}
                       checked={installationType === option.value}
                       onChange={(e) => setInstallationType(e.target.value)}
+                      disabled={option.value === "En la Nube (online 24/7)" && !isPremiumPlan}
                       className="accent-primary"
                     />
                     {option.value}
