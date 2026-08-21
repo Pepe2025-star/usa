@@ -32,7 +32,7 @@ export function SiteHeader() {
             alt="Uplink"
             width={260}
             height={70}
-            className="h-11 w-auto sm:h-12 md:h-14 lg:h-16"
+            className="shiny-logo h-11 w-auto sm:h-12 md:h-14 lg:h-16"
             priority
           />
           {christmas && (

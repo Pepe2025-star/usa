@@ -105,6 +105,21 @@
   }
 }
 
+.shiny-logo {
+  transform-origin: center;
+  animation: shiny-logo 3.5s ease-in-out infinite;
+}
+
+@keyframes shiny-logo {
+  0%,
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+  50% {
+    filter: brightness(1.16) saturate(1.18) drop-shadow(0 0 0.65rem color-mix(in oklch, var(--color-primary) 45%, transparent));
+  }
+}
+
 .shiny-sec {
   color: transparent;
   background-image: linear-gradient(
@@ -149,6 +164,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shiny-logo,
   .shiny-sec,
   .feature-highlight {
     animation: none;
