@@ -7,6 +7,22 @@ import { X, MessageCircle } from "lucide-react"
 // Numero de WhatsApp del agente en Cuba (solo digitos, con codigo de pais).
 const WHATSAPP_NUMBER = "19453912178"
 
+const PLAN_IDS = {
+  ADVANCED: "advanced",
+  ELITE: "elite",
+  PREMIUM: "premium",
+} as const
+
+const INSTALLATION_TYPES = {
+  LOCAL: "local",
+  CLOUD: "cloud",
+} as const
+
+const INSTALLATION_LABELS = {
+  [INSTALLATION_TYPES.LOCAL]: "Local (sin internet)",
+  [INSTALLATION_TYPES.CLOUD]: "En la Nube (online 24/7)",
+} as const
+
 const CUBA_PROVINCES = [
   "Pinar del Río",
   "Artemisa",
@@ -28,6 +44,7 @@ const CUBA_PROVINCES = [
 type WhatsAppLeadDialogProps = {
   open: boolean
   planName: string | null
+  planId: string | null
   planPrice?: string
   planPriceNote?: string
   onClose: () => void
@@ -36,6 +53,7 @@ type WhatsAppLeadDialogProps = {
 export function WhatsAppLeadDialog({
   open,
   planName,
+  planId,
   planPrice,
   planPriceNote,
   onClose,
@@ -44,9 +62,9 @@ export function WhatsAppLeadDialog({
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
   const [province, setProvince] = useState("")
-  const [installationType, setInstallationType] = useState("")
+  const [installationType, setInstallationType] = useState<string>("")
   const [error, setError] = useState("")
-  const isPremiumPlan = planName === "Premium"
+  const isPremiumPlan = planId === PLAN_IDS.PREMIUM
   const firstFieldRef = useRef<HTMLInputElement>(null)
 
   // Reinicia el formulario y enfoca el primer campo al abrir.
@@ -65,8 +83,8 @@ export function WhatsAppLeadDialog({
 
   useEffect(() => {
     const invalidSelection = isPremiumPlan
-      ? installationType === "Local (sin internet)"
-      : installationType === "En la Nube (online 24/7)"
+      ? installationType === INSTALLATION_TYPES.LOCAL
+      : installationType === INSTALLATION_TYPES.CLOUD
 
     if (invalidSelection) {
       setInstallationType("")
@@ -240,40 +258,43 @@ export function WhatsAppLeadDialog({
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                { value: "Local (sin internet)", description: "Para trabajar dentro de tu red local." },
-                { value: "En la Nube (online 24/7)", description: "Acceso desde cualquier lugar con internet." },
-              ].map((option) => (
-                <label
-                  key={option.value}
-                  className={`flex flex-col gap-1 rounded-xl border p-3 transition-colors ${
-                    ((option.value === "En la Nube (online 24/7)" && !isPremiumPlan) ||
-                      (option.value === "Local (sin internet)" && isPremiumPlan))
-                      ? "cursor-not-allowed border-border bg-muted/40 opacity-60"
-                      : installationType === option.value
-                        ? "cursor-pointer border-primary bg-primary/5"
-                        : "cursor-pointer border-border hover:border-primary/50"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <input
-                      type="radio"
-                      name="installation-type"
-                      value={option.value}
-                      checked={installationType === option.value}
-                      onChange={(e) => setInstallationType(e.target.value)}
-                      disabled={
-                        (option.value === "En la Nube (online 24/7)" && !isPremiumPlan) ||
-                        (option.value === "Local (sin internet)" && isPremiumPlan)
-                      }
-                      className="accent-primary"
-                    />
-                    {option.value}
-                  </span>
-                  <span className="pl-6 text-xs leading-relaxed text-muted-foreground">
-                    {option.description}
-                  </span>
-                </label>
-              ))}
+                { id: INSTALLATION_TYPES.LOCAL, description: "Para trabajar dentro de tu red local." },
+                { id: INSTALLATION_TYPES.CLOUD, description: "Acceso desde cualquier lugar con internet." },
+              ].map((option) => {
+                const optionLabel = INSTALLATION_LABELS[option.id]
+                const isDisabled = isPremiumPlan
+                  ? option.id === INSTALLATION_TYPES.LOCAL
+                  : option.id === INSTALLATION_TYPES.CLOUD
+
+                return (
+                  <label
+                    key={option.id}
+                    className={`flex flex-col gap-1 rounded-xl border p-3 transition-colors ${
+                      isDisabled
+                        ? "cursor-not-allowed border-border bg-muted/40 opacity-60"
+                        : installationType === option.id
+                          ? "cursor-pointer border-primary bg-primary/5"
+                          : "cursor-pointer border-border hover:border-primary/50"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <input
+                        type="radio"
+                        name="installation-type"
+                        value={option.id}
+                        checked={installationType === option.id}
+                        onChange={(e) => setInstallationType(e.target.value)}
+                        disabled={isDisabled}
+                        className="accent-primary"
+                      />
+                      {optionLabel}
+                    </span>
+                    <span className="pl-6 text-xs leading-relaxed text-muted-foreground">
+                      {option.description}
+                    </span>
+                  </label>
+                )
+              })}
             </div>
           </fieldset>
 

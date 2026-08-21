@@ -7,7 +7,14 @@ import { WhatsAppLeadDialog } from "@/components/whatsapp-lead-dialog"
 
 type Feature = string | { text: string; highlight?: boolean }
 
+const PLAN_IDS = {
+  ADVANCED: "advanced",
+  ELITE: "elite",
+  PREMIUM: "premium",
+} as const
+
 type Plan = {
+  id: (typeof PLAN_IDS)[keyof typeof PLAN_IDS]
   name: string
   price: string
   priceNote: string
@@ -19,6 +26,7 @@ type Plan = {
 
 const plans: Plan[] = [
   {
+    id: PLAN_IDS.ADVANCED,
     name: "Avanzado",
     price: "$100",
     priceNote: "USD mensual",
@@ -32,6 +40,7 @@ const plans: Plan[] = [
     featured: false,
   },
   {
+    id: PLAN_IDS.ELITE,
     name: "Elite",
     price: "$200",
     priceNote: "USD anual",
@@ -45,6 +54,7 @@ const plans: Plan[] = [
     featured: true,
   },
   {
+    id: PLAN_IDS.PREMIUM,
     name: "Premium",
     price: "$250",
     priceNote: "USD anual",
@@ -52,7 +62,7 @@ const plans: Plan[] = [
     features: [
       "Instalación, configuración y capacitación inicial",
       "Puntos de venta ilimitados",
-      { text: "Disponible desde cualquier lugar: costo adicional", highlight: true },
+      { text: "En la Nube (online 24/7): costo adicional, consultar", highlight: true },
       { text: "Soporte y actualizaciones: costo adicional", highlight: true },
     ],
     cta: "Elegir Premium",
@@ -62,7 +72,7 @@ const plans: Plan[] = [
 
 export function Pricing() {
   const [selectedPlan, setSelectedPlan] = useState<
-    { name: string; price: string; priceNote: string } | null
+    { id: Plan["id"]; name: string; price: string; priceNote: string } | null
   >(null)
 
   return (
@@ -150,6 +160,7 @@ export function Pricing() {
                 className="mt-8 w-full"
                 onClick={() =>
                   setSelectedPlan({
+                    id: plan.id,
                     name: plan.name,
                     price: plan.price,
                     priceNote: plan.priceNote,
@@ -166,6 +177,7 @@ export function Pricing() {
       <WhatsAppLeadDialog
         open={selectedPlan !== null}
         planName={selectedPlan?.name ?? null}
+        planId={selectedPlan?.id ?? null}
         planPrice={selectedPlan?.price}
         planPriceNote={selectedPlan?.priceNote}
         onClose={() => setSelectedPlan(null)}
