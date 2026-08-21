@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Check, X } from "lucide-react"
 
 const features = [
@@ -85,20 +85,27 @@ const features = [
 
 export function Features() {
   const [selectedFeature, setSelectedFeature] = useState<(typeof features)[number] | null>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (!selectedFeature) return
+    if (!selectedFeature) {
+      triggerRef.current?.focus()
+      return
+    }
 
+    const previousOverflow = document.body.style.overflow
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelectedFeature(null)
     }
 
     document.addEventListener("keydown", handleKeyDown)
     document.body.style.overflow = "hidden"
+    closeButtonRef.current?.focus()
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown)
-      document.body.style.overflow = ""
+      document.body.style.overflow = previousOverflow
     }
   }, [selectedFeature])
 
@@ -147,7 +154,10 @@ export function Features() {
                   <button
                     type="button"
                     className="group block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-card text-left shadow-lg shadow-primary/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                    onClick={() => setSelectedFeature(feature)}
+                    onClick={(event) => {
+                      triggerRef.current = event.currentTarget
+                      setSelectedFeature(feature)
+                    }}
                     aria-label={`Ampliar captura de ${feature.title}`}
                   >
                     <Image
@@ -180,6 +190,7 @@ export function Features() {
           >
             <button
               type="button"
+              ref={closeButtonRef}
               className="absolute right-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-card/90 text-foreground shadow-md backdrop-blur-sm transition hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               onClick={() => setSelectedFeature(null)}
               aria-label="Cerrar vista ampliada"

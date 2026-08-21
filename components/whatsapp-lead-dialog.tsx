@@ -66,46 +66,58 @@ export function WhatsAppLeadDialog({
   const [error, setError] = useState("")
   const isPremiumPlan = planId === PLAN_IDS.PREMIUM
   const firstFieldRef = useRef<HTMLInputElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const previousOverflowRef = useRef("")
 
   // Reinicia el formulario y enfoca el primer campo al abrir.
   useEffect(() => {
     if (open) {
-      setName("")
-      setPhone("")
-      setAddress("")
-      setProvince("")
-      setInstallationType("")
-      setError("")
-      const t = setTimeout(() => firstFieldRef.current?.focus(), 50)
-      return () => clearTimeout(t)
+      const resetTimer = window.setTimeout(() => {
+        setName("")
+        setPhone("")
+        setAddress("")
+        setProvince("")
+        setInstallationType("")
+        setError("")
+      }, 0)
+      const focusTimer = window.setTimeout(() => firstFieldRef.current?.focus(), 50)
+      return () => {
+        window.clearTimeout(resetTimer)
+        window.clearTimeout(focusTimer)
+      }
     }
   }, [open])
 
-  useEffect(() => {
-    const invalidSelection = isPremiumPlan
-      ? installationType === INSTALLATION_TYPES.LOCAL
-      : installationType === INSTALLATION_TYPES.CLOUD
+  const effectiveInstallationType = isPremiumPlan
+    ? installationType === INSTALLATION_TYPES.LOCAL
+      ? ""
+      : installationType
+    : installationType === INSTALLATION_TYPES.CLOUD
+      ? ""
+      : installationType
 
-    if (invalidSelection) {
-      setInstallationType("")
-    }
-  }, [installationType, isPremiumPlan])
-
-  // Cierra con la tecla Escape.
+  // Cierra con la tecla Escape y bloquea el scroll mientras el diálogo está abierto.
   useEffect(() => {
     if (!open) return
+    previousOverflowRef.current = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    closeButtonRef.current?.focus()
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
     }
     document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.body.style.overflow = previousOverflowRef.current
+    }
   }, [open, onClose])
 
   if (!open) return null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim() || !phone.trim() || !address.trim() || !province || !installationType) {
+    if (!name.trim() || !phone.trim() || !address.trim() || !province || !effectiveInstallationType) {
       setError("Por favor completa todos los campos.")
       return
     }
@@ -123,7 +135,7 @@ export function WhatsAppLeadDialog({
       `• Provincia: ${province}`,
       "",
       "*TIPO DE INSTALACIÓN*",
-      `• Modalidad: ${installationType}`,
+      `• Modalidad: ${INSTALLATION_LABELS[effectiveInstallationType as keyof typeof INSTALLATION_LABELS] ?? effectiveInstallationType}`,
       "",
       "*PLAN CONTRATADO*",
       `• Modalidad: ${planName}`,
@@ -135,11 +147,10 @@ export function WhatsAppLeadDialog({
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 
-    // Abre WhatsApp en una nueva pestaña (o la actual si estamos dentro de un iframe de preview).
-    if (typeof window !== "undefined" && window.self !== window.top) {
-      window.open(url, "_blank", "noopener,noreferrer")
-    } else {
-      window.open(url, "_blank", "noopener,noreferrer")
+    // Abre WhatsApp sin depender de una rama específica del navegador.
+    const popup = window.open(url, "_blank", "noopener,noreferrer")
+    if (!popup) {
+      window.location.assign(url)
     }
 
     onClose()
@@ -147,7 +158,7 @@ export function WhatsAppLeadDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/50 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-foreground/50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="whatsapp-dialog-title"
@@ -159,6 +170,7 @@ export function WhatsAppLeadDialog({
       >
         <button
           type="button"
+          ref={closeButtonRef}
           onClick={onClose}
           className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Cerrar"

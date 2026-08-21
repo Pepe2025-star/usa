@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Menu, X, TreePine } from "lucide-react"
@@ -21,11 +21,7 @@ function isChristmasSeason(date: Date) {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const [christmas, setChristmas] = useState(false)
-
-  useEffect(() => {
-    setChristmas(isChristmasSeason(new Date()))
-  }, [])
+  const [christmas] = useState(() => isChristmasSeason(new Date()))
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
@@ -47,7 +43,7 @@ export function SiteHeader() {
           )}
         </a>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Navegación principal">
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Navegación principal">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -59,13 +55,13 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <Button nativeButton={false} render={<a href="#precios">Ver modalidades de pago</a>} />
         </div>
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={open}
@@ -75,7 +71,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border/60 bg-background md:hidden">
+        <div className="border-t border-border/60 bg-background lg:hidden">
           <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4" aria-label="Navegación móvil">
             {navLinks.map((link) => (
               <a
