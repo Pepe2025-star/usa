@@ -52,7 +52,7 @@ const plans: Plan[] = [
     features: [
       "Instalación, configuración y capacitación inicial",
       "Puntos de venta ilimitados",
-      { text: "Disponible desde cualquier lugar", highlight: true },
+      { text: "Disponible desde cualquier lugar: costo adicional", highlight: true },
       { text: "Soporte y actualizaciones: costo adicional", highlight: true },
     ],
     cta: "Elegir Premium",

@@ -64,7 +64,11 @@ export function WhatsAppLeadDialog({
   }, [open])
 
   useEffect(() => {
-    if (!isPremiumPlan && installationType === "En la Nube (online 24/7)") {
+    const invalidSelection = isPremiumPlan
+      ? installationType === "Local (sin internet)"
+      : installationType === "En la Nube (online 24/7)"
+
+    if (invalidSelection) {
       setInstallationType("")
     }
   }, [installationType, isPremiumPlan])
@@ -242,7 +246,8 @@ export function WhatsAppLeadDialog({
                 <label
                   key={option.value}
                   className={`flex flex-col gap-1 rounded-xl border p-3 transition-colors ${
-                    option.value === "En la Nube (online 24/7)" && !isPremiumPlan
+                    ((option.value === "En la Nube (online 24/7)" && !isPremiumPlan) ||
+                      (option.value === "Local (sin internet)" && isPremiumPlan))
                       ? "cursor-not-allowed border-border bg-muted/40 opacity-60"
                       : installationType === option.value
                         ? "cursor-pointer border-primary bg-primary/5"
@@ -256,7 +261,10 @@ export function WhatsAppLeadDialog({
                       value={option.value}
                       checked={installationType === option.value}
                       onChange={(e) => setInstallationType(e.target.value)}
-                      disabled={option.value === "En la Nube (online 24/7)" && !isPremiumPlan}
+                      disabled={
+                        (option.value === "En la Nube (online 24/7)" && !isPremiumPlan) ||
+                        (option.value === "Local (sin internet)" && isPremiumPlan)
+                      }
                       className="accent-primary"
                     />
                     {option.value}
