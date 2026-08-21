@@ -23,7 +23,7 @@ export function Hero() {
           </span>
 
           <h1 className="text-balance font-display text-3xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-4xl sm:leading-[1.05] md:text-5xl lg:text-6xl">
-            Controla tu negocio con <span className="text-primary">Uplink</span>
+            Controla tu negocio con <span className="shiny-sec">Uplink</span>
           </h1>
 
           <p className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">

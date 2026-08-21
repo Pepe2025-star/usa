@@ -93,6 +93,33 @@
 }
 
 /* ============================================================
+   Resaltado brillante inspirado en el texto de referencia.
+   ============================================================ */
+@keyframes shiny-sec {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.shiny-sec {
+  color: transparent;
+  background-image: linear-gradient(
+    135deg,
+    oklch(0.72 0.2 300) 25%,
+    oklch(0.96 0.05 300),
+    oklch(0.72 0.2 300) 75%
+  );
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shiny-sec 3.5s ease-in-out infinite;
+}
+
+/* ============================================================
    Texto de caracteristica resaltada — degradado animado moderno.
    ============================================================ */
 @keyframes feature-shine {
@@ -122,6 +149,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shiny-sec,
   .feature-highlight {
     animation: none;
   }
